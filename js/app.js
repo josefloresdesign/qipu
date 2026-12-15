@@ -235,13 +235,14 @@ function reminderCard() {
       ${done ? `<p class="done">${CHECK}Listo: te escribiremos ${esc(rem.label.toLowerCase())}.</p>` : `<button type="submit" class="btn solid" id="rem-btn" style="align-self:flex-start">Recordármelo</button>`}
     </form></section>`;
 }
-const SAMPLES = [["Lucía", 92], ["Diego", 86], ["Valeria", 78], ["Mateo", 71], ["Camila", 64]];
 function rankCard() {
   const head = `<div class="card-head"><h2>Top ahorradores de la semana</h2></div>`;
   if (!state.rank) return `<section class="card">${head}<div class="card-body"><div class="skeleton" style="width:70%"></div><div class="skeleton"></div><div class="skeleton" style="width:85%"></div></div></section>`;
-  const examples = SAMPLES.slice(0, Math.max(0, 5 - state.rank.length)).map(([name, score]) => ({ name, score, sample: true }));
-  const rows = [...state.rank, ...examples].sort((a, b) => b.score - a.score).slice(0, 10);
-  return `<section class="card">${head}<ol class="peer-list">${rows.map((e, i) => `<li class="peer-row ${e.uid && e.uid === state.user?.uid ? "me" : ""}"><span class="rank">${i + 1}</span><span class="who-name"><span class="tip-name" tabindex="0" data-tip="${esc(e.name)}"><span>${esc(e.name)}</span></span>${e.sample ? `<em class="tag">ejemplo</em>` : ""}</span><div class="peer-bar"><i style="width:${e.score}%;--i:${i}"></i></div><b>${e.score}</b></li>`).join("")}</ol></section>`;
+  const SAMPLES = [["Lucía", 92], ["Diego", 86], ["Valeria", 78], ["Mateo", 71], ["Camila", 64]];
+  const tone = (v) => (v >= 70 ? "#16a377" : v >= 40 ? "#ee9322" : "#c92929");
+  const samples = SAMPLES.slice(0, Math.max(0, 5 - state.rank.length)).map(([name, score]) => ({ name, score }));
+  const rows = [...state.rank, ...samples].sort((a, b) => b.score - a.score).slice(0, 10);
+  return `<section class="card">${head}<ol class="peer-list">${rows.map((e, i) => `<li class="peer-row ${e.uid && e.uid === state.user?.uid ? "me" : ""}"><span class="rank">${i + 1}</span><span class="who-name"><span class="tip-name" tabindex="0" data-tip="${esc(e.name)}"><span>${esc(e.name)}</span></span></span><div class="peer-bar"><i style="width:${e.score}%;--i:${i};background:${tone(e.score)}"></i></div><b>${e.score}</b></li>`).join("")}</ol>${samples.length ? `<p class="small muted peer-note">Nombres de muestra mientras se llena el top.</p>` : ""}</section>`;
 }
 let rankRun = 0;
 async function loadRank() {
