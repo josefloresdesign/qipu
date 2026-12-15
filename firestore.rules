@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Perfil: solo su dueño lo lee, lo cambia o lo borra.
+    match /users/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','email','photoURL','lastScore','prevScore','pillars','answers','createdAt','updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.lastScore is int
+        && request.resource.data.lastScore >= 0 && request.resource.data.lastScore <= 100
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.answers is list && request.resource.data.answers.size() == 7
+        && request.resource.data.pillars is list && request.resource.data.pillars.size() == 4;
+    }
+
+    // Puntajes anónimos (solo el número): cualquiera los lee y los crea; nadie los cambia ni borra.
+    match /scores/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['score','createdAt'])
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0 && request.resource.data.score <= 100
+        && request.resource.data.createdAt == request.time;
+    }
+
+    // Recordatorios: uno por correo, con fecha; nadie puede leer la lista desde la web.
+    match /reminders/{email} {
+      allow create: if email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$') && email.size() <= 254
+        && request.resource.data.keys().hasOnly(['email','dueAt','createdAt'])
+        && request.resource.data.email == email
+        && request.resource.data.dueAt is timestamp
+        && request.resource.data.createdAt == request.time;
+    }
+
+    // Opiniones anónimas: solo se pueden crear.
+    match /feedback/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['rating','comment','createdAt'])
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && request.resource.data.comment is string && request.resource.data.comment.size() <= 500
+        && request.resource.data.createdAt == request.time;
+    }
+  }
+}

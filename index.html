@@ -1,419 +1,55 @@
-<!DOCTYPE html>
-<html lang="es-PE">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>QIPU | ¿Dónde y cómo invertir mi dinero en Perú?</title>
-    <meta
-      name="description"
-      content="QIPU es tu  en la educación financiera en Perú. Aprende a ahorrar, invertir en fondos mutuos, acciones y más con guías prácticas y claridad."
-    />
-    <meta property="og:title" content="QIPU | Tu aliado en la educación financiera" />
-    <meta property="og:description" content="Aprende paso a paso a ahorrar e invertir en Perú con guías claras y herramientas útiles." />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ctext y='80' font-size='80'%3E%F0%9F%A7%B5%3C/text%3E%3C/svg%3E" />
-    <meta name="theme-color" content="#0F3D3E" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ctext y='80' font-size='80'%3E%F0%9F%A7%B5%3C/text%3E%3C/svg%3E" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
-    <style type="text/tailwindcss">
-      @theme {
-        --color-crema: #FAF6EE;
-        --color-verde: #0F3D3E;
-        --color-ambar: #E8A33D;
-        --color-terracota: #C4553B;
-        --color-texto: #1C1C1C;
-        --font-display: "DM Serif Display", serif;
-        --font-sans: "Manrope", sans-serif;
-      }
-    </style>
-    <link rel="stylesheet" href="./css/styles.css" />
-  </head>
-  <body class="bg-crema text-texto antialiased">
-    <header class="sticky top-0 z-50 border-b border-[rgba(15,61,62,0.12)] bg-crema/85 backdrop-blur-sm">
-      <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8" aria-label="Navegación principal">
-        <a href="#top" class="font-display text-4xl text-verde" aria-label="QIPU inicio">QIPU</a>
-        <button id="menuToggle" class="rounded-full border border-verde/20 p-2 text-verde md:hidden" aria-controls="mobileMenu" aria-expanded="false" aria-label="Abrir menú">
-          <svg viewBox="0 0 24 24" class="h-6 w-6" aria-hidden="true">
-            <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-        </button>
-        <div class="hidden items-center gap-6 text-sm font-semibold text-verde md:flex" id="desktopMenu">
-          <a href="#ahorrar" class="transition hover:text-terracota">Ahorrar</a>
-          <a href="#fondos" class="transition hover:text-terracota">Fondos mutuos</a>
-          <a href="#acciones" class="transition hover:text-terracota">Acciones</a>
-          <a href="#cripto" class="hidden transition hover:text-terracota">Cripto</a>
-          <a href="#newsletter" class="transition hover:text-terracota">Newsletter</a>
-        </div>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qipu · Mide tu salud financiera</title>
+  <meta name="description" content="Responde 7 preguntas y recibe un puntaje de 0 a 100 sobre tu ahorro, tu colchón, tus deudas y tu inversión. Educación financiera para Perú.">
+  <meta name="theme-color" content="#0f3d3e">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Sans:wght@400;700&display=swap">
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="logo" href="#" data-act="home" aria-label="Qipu, inicio">QIPU</a>
+      <nav class="nav-desktop" aria-label="Principal">
+        <a href="#" data-act="measure" id="nav-measure">Medir mi puntaje</a>
+        <a href="#ia" id="nav-ia">IA Beta</a>
       </nav>
-      <div id="mobileMenu" class="hidden border-t border-verde/10 bg-crema px-4 py-4 md:hidden" aria-label="Menú móvil">
-        <div class="flex flex-col gap-3 text-sm font-semibold text-verde">
-          <a href="#ahorrar" class="py-1">Ahorrar</a>
-          <a href="#fondos" class="py-1">Fondos mutuos</a>
-          <a href="#acciones" class="py-1">Acciones</a>
-          <a href="#cripto" class="hidden py-1">Cripto</a>
-          <a href="#newsletter" class="py-1">Newsletter</a>
-        </div>
-      </div>
-    </header>
+      <div class="actions" id="auth-slot"></div>
+      <button type="button" class="icon-btn hamburger" id="burger" aria-expanded="false" aria-controls="drawer" aria-label="Abrir menú">
+        <svg class="bars" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="x" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <nav class="drawer" id="drawer" hidden aria-label="Menú">
+      <a href="#" data-act="measure">Medir mi puntaje</a>
+      <a href="#ia">IA Beta</a>
+      <div id="drawer-auth"></div>
+    </nav>
+  </header>
 
-    <main id="top">
-      <section class="relative overflow-hidden px-4 pb-12 pt-10 sm:px-6 lg:px-8">
-        <div class="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-          <div class="space-y-6">
-            <span class="inline-flex rounded-full border border-verde/20 bg-white/60 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-verde">Educación financiera en Perú</span>
-            <h1 class="max-w-xl font-display text-5xl leading-none text-verde sm:text-6xl">¿Dónde y cómo invertir mi dinero?</h1>
-            <p class="max-w-lg text-lg leading-relaxed text-texto/80">
-              Aprende paso a paso a ahorrar e invertir en Latam: desde tu primera cuenta de ahorros hasta tus primeras acciones. Sin letras chiquitas.
-            </p>
-            <div class="flex flex-col gap-3 sm:flex-row">
-              <a href="#ahorrar" class="inline-flex items-center justify-center rounded-full bg-verde px-6 py-3 text-sm font-bold text-white transition hover:bg-verde/90">Empieza por ahorrar</a>
-              <a href="#newsletter" class="inline-flex items-center justify-center rounded-full border border-verde/20 bg-white px-6 py-3 text-sm font-bold text-verde transition hover:border-verde/40">Recibe tips gratis</a>
-            </div>
-          </div>
+  <main id="app" tabindex="-1"></main>
 
-          <div class="relative">
-            <div class="opacity-50 mx-auto max-w-xs">
-              <img
-                src="./assets/coin.svg"
-                alt="Ilustración abstracta de cuerdas y nudos de un quipu con crecimiento financiero"
-                class="quipu-svg"
-              />
-            </div>
-          </div>
-        </div>
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <a class="logo" href="#" data-act="home">QIPU</a>
+      <p class="muted small">Contenido educativo. El puntaje no es un reporte de deudas ni un score crediticio, y no es una recomendación de inversión.</p>
+      <a class="small" href="./privacidad.html">Privacidad</a>
+    </div>
+  </footer>
 
-        <div class="mx-auto mt-10 grid max-w-6xl gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <a href="#ahorrar" class="step-card">
-            <span class="step-number">1</span>
-            <div>
-              <h3>Ahorrar</h3>
-              <p>riesgo bajo</p>
-            </div>
-          </a>
-          <a href="#fondos" class="step-card">
-            <span class="step-number">2</span>
-            <div>
-              <h3>Fondos mutuos</h3>
-              <p>riesgo variable</p>
-            </div>
-          </a>
-          <a href="#acciones" class="step-card">
-            <span class="step-number">3</span>
-            <div>
-              <h3>Acciones</h3>
-              <p>riesgo alto</p>
-            </div>
-          </a>
-          <a href="#cripto" class="hidden">
-            <span class="step-number">4</span>
-            <div>
-              <h3>Cripto</h3>
-              <p>próximamente</p>
-            </div>
-          </a>
-        </div>
-      </section>
+  <div class="fab" id="fab">
+    <section class="card fab-panel" id="fab-panel" role="dialog" aria-label="Tu opinión" hidden></section>
+    <button type="button" class="fab-btn" id="fab-btn" aria-expanded="false" aria-controls="fab-panel" aria-label="Danos tu opinión">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9.5h.01M15 9.5h.01M8.5 14.5c2 2 5 2 7 0"/></svg>
+    </button>
+  </div>
 
-      <section id="ahorrar" class="section-shell">
-        <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div class="section-heading">
-            <p class="eyebrow">Paso 1</p>
-            <h2>Haz que tus ahorros trabajen</h2>
-          </div>
-
-          <div class="mt-8 grid gap-5 lg:grid-cols-2">
-            <article class="info-card reveal">
-              <h3 class="text-xl font-bold text-verde">¿Qué es la TEA?</h3>
-              <p class="mt-3 text-texto/75">La tasa de interés que te paga la entidad en un año.</p>
-            </article>
-            <article class="info-card reveal">
-              <h3 class="text-xl font-bold text-verde">¿Qué es la TREA?</h3>
-              <p class="mt-3 text-texto/75">La Tasa de Rendimiento Efectiva Anual, lo que realmente ganas después de comisiones y costos. Es el número que debes comparar siempre.</p>
-            </article>
-            <article class="info-card reveal hidden">
-              <h3 class="text-xl font-bold text-verde">Cuidado con la TREA negativa</h3>
-              <p class="mt-3 text-texto/75">Si la cuenta cobra mantenimiento, tu ahorro puede reducirse. Según el ranking de la SBS, los grandes bancos pagan 0.00% TREA en cuentas sin mantenimiento y algunas con mantenimiento tienen TREA negativa.</p>
-            </article>
-          </div>
-
-          <div class="mt-10">
-            <aside class="card reveal bg-verde p-5 text-crema sm:p-7">
-              <p class="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-amber-100">Nuestra recomendación</p>
-              <h3 class="font-display text-3xl">Efectibank</h3>
-              <ul class="mt-5 space-y-3 text-sm leading-relaxed text-crema/90">
-                <li>Cuenta de Ahorros Digital, 100% desde la app.</li>
-                <li>TREA 4.50% en soles (TEA = TREA, calculada a 360 días).</li>
-                <li>Sin monto mínimo de apertura ni comisión de mantenimiento.</li>
-                <li>Intereses calculados a diario y abonados a fin de mes.</li>
-                <li>Protegida por el Fondo de Seguro de Depósitos (FSD).</li>
-              </ul>
-              <a href="https://www.efectibank.pe/ahorros/cuenta-de-ahorros/" target="_blank" rel="noopener noreferrer" class="mt-5 inline-flex rounded-full bg-white px-5 py-3 text-sm font-bold text-verde transition hover:bg-[#f0b152]">Ver cuenta en Efectibank</a>
-              <p class="mt-4 text-xs text-amber-100/80">Tasa verificada en septiembre 2026. Puede cambiar; revisa el tarifario vigente.</p>
-            </aside>
-          </div>
-
-          <div class="mt-10 card reveal p-5 sm:p-7">
-            <div class="mb-5">
-              <h3 class="text-2xl font-bold text-verde">¿Cuánto ganarías?</h3>
-            </div>
-            <div class="grid gap-5 lg:grid-cols-3">
-              <div>
-                <label for="savingsAmount" class="mb-2 block text-sm font-semibold text-verde">Monto inicial</label>
-                <input id="savingsAmount" type="number" min="0" step="100" value="3000" class="input-field" />
-              </div>
-              <div>
-                <label for="savingsTrea" class="mb-2 block text-sm font-semibold text-verde">TREA %</label>
-                <input id="savingsTrea" type="number" min="0" step="0.1" value="4.5" class="input-field" />
-              </div>
-              <div>
-                <label for="savingsMonths" class="mb-2 block text-sm font-semibold text-verde">Plazo en meses</label>
-                <input id="savingsMonths" type="range" min="1" max="60" value="12" class="w-full accent-verde" />
-                <div class="mt-2 flex items-center justify-between text-sm text-texto/70">
-                  <span>1 mes</span>
-                  <strong id="savingsMonthsValue" class="text-verde">12 meses</strong>
-                  <span>60 meses</span>
-                </div>
-              </div>
-            </div>
-
-            <div id="savingsResult" class="mt-6 rounded-3xl border border-verde/10 bg-amber-50 p-5" aria-live="polite">
-              <p class="text-lg font-semibold text-verde">Ganarías <span id="savingsGain">S/ 135.00</span> en 12 meses</p>
-              <p class="mt-2 text-sm text-texto/75">Tendrías <span id="savingsTotal">S/ 3,135.00</span>.</p>
-              <p class="mt-3 text-sm text-texto/70">En una cuenta al 0% ganarías <span id="savingsZero">S/ 0.00</span>.</p>
-            </div>
-            <p class="mt-3 text-xs text-texto/65">Cálculo referencial, sin retiros ni depósitos durante el periodo.</p>
-          </div>
-        </div>
-      </section>
-
-      <section id="fondos" class="section-shell section-alternate">
-        <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div class="section-heading">
-            <p class="eyebrow">Paso 2</p>
-            <h2>Fondos mutuos, lo que nadie te cuenta</h2>
-          </div>
-
-          <div class="mt-8 grid gap-6 lg:grid-cols-2">
-            <article class="card reveal p-5 sm:p-7">
-              <h3 class="text-xl font-bold text-verde">¿Qué es un fondo mutuo?</h3>
-              <p class="mt-3 text-texto/75">Tu dinero se junta con el de otras personas y un gestor lo invierte en bonos, acciones, etc. Ganas o pierdes según el “valor cuota”, que cambia todos los días. No tiene tasa garantizada ni está cubierto por el FSD.</p>
-            </article>
-            <article class="card reveal p-5 sm:p-7">
-              <h3 class="text-xl font-bold text-verde">Ejemplo: Tyba</h3>
-              <p class="mt-3 text-texto/75">App del grupo Credicorp para invertir en fondos mutuos administrados por Credicorp Capital S.A. SAF, supervisada por la SMV. Fondos de riesgo bajo, medio y alto, en soles o dólares.</p>
-              <a href="https://tyba.pe/" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex rounded-full border border-verde/20 bg-white px-5 py-2.5 text-sm font-bold text-verde hover:border-verde/40">Conocer Tyba</a>
-            </article>
-          </div>
-
-          <div class="mt-8 rounded-[2rem] bg-verde p-6 text-crema sm:p-8 reveal">
-            <p class="text-sm font-bold uppercase tracking-[0.22em] text-amber-100">La verdad con datos</p>
-            <div class="mt-6 grid gap-6 md:grid-cols-2">
-              <div>
-                <p class="counter-stat" data-target="75.6" data-suffix="%">0%</p>
-                <p class="mt-2 max-w-sm text-sm text-crema/90">de los fondos activos de renta variable en México no le ganaron a su índice de referencia en 10 años.</p>
-              </div>
-              <div>
-                <p class="counter-stat" data-target="91.4" data-suffix="%">0%</p>
-                <p class="mt-2 max-w-sm text-sm text-crema/90">de los fondos de bonos públicos de Brasil rindieron menos que su índice en 10 años.</p>
-              </div>
-            </div>
-            <p class="mt-6 max-w-4xl text-base leading-relaxed text-crema/90">Según el informe SPIVA para América Latina (S&P Dow Jones Indices, cierre 2025), en el horizonte de 10 años TODAS las categorías medidas rindieron por debajo de su índice. La mayoría de gestores no logra superar al mercado de forma sostenida, y las comisiones se comen parte de tu ganancia.</p>
-            <p class="mt-4 text-xs text-amber-100/80">SPIVA mide Brasil, Chile y México. No existe un estudio equivalente para Perú, pero es la mejor referencia regional.</p>
-            <a href="https://www.spglobal.com/spdji/es/spiva/article/spiva-latin-america/" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex rounded-full bg-white px-4 py-2 text-sm font-bold text-verde">Ver fuente</a>
-          </div>
-
-        </div>
-      </section>
-
-      <section id="acciones" class="section-shell">
-        <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div class="section-heading">
-            <p class="eyebrow">Paso 3</p>
-            <h2>Acciones que te pagan por tenerlas</h2>
-          </div>
-
-          <div class="mt-8 grid gap-6 lg:grid-cols-2">
-            <article class="card reveal p-5 sm:p-7">
-              <h3 class="text-xl font-bold text-verde">¿Qué son los dividendos?</h3>
-              <p class="mt-3 text-texto/75">Algunas empresas reparten parte de sus ganancias entre sus accionistas cada cierto tiempo. No están garantizados: dependen de las utilidades.</p>
-            </article>
-            <article class="card reveal p-5 sm:p-7">
-              <h3 class="text-xl font-bold text-verde">Ejemplo: Orygen Perú (ORYGENC1)</h3>
-              <p class="mt-3 text-texto/75">Antes Enel Generación Perú; empresa de generación eléctrica que cotiza en la Bolsa de Valores de Lima. Su política de dividendos contempla repartos a cuenta trimestrales. Rendimiento por dividendo estimado: entre ~7% y ~9% anual según la fuente.</p>
-              <p class="mt-3 text-xs text-texto/65">Ejemplo educativo, no es una recomendación de compra. Precio y dividendos pueden cambiar.</p>
-            </article>
-          </div>
-
-          <div class="mt-10 card reveal p-5 sm:p-7">
-            <div class="mb-6 flex items-end justify-between gap-4">
-              <h3 class="text-2xl font-bold text-verde">Simulador de dividendos</h3>
-            </div>
-            <div class="grid gap-5 lg:grid-cols-3">
-              <div>
-                <label for="dividendInitial" class="mb-2 block text-sm font-semibold text-verde">Inversión inicial</label>
-                <input id="dividendInitial" type="number" min="0" step="100" value="1000" class="input-field" />
-              </div>
-              <div>
-                <label for="dividendMonthly" class="mb-2 block text-sm font-semibold text-verde">Aporte mensual</label>
-                <input id="dividendMonthly" type="number" min="0" step="10" value="100" class="input-field" />
-              </div>
-              <div>
-                <label for="dividendYield" class="mb-2 block text-sm font-semibold text-verde">Rendimiento por dividendo %</label>
-                <input id="dividendYield" type="number" min="0" max="30" step="0.1" value="7" class="input-field" />
-              </div>
-              <div>
-                <label for="growthRate" class="mb-2 block text-sm font-semibold text-verde">Crecimiento anual del precio %</label>
-                <input id="growthRate" type="range" min="-10" max="10" step="1" value="0" class="w-full accent-verde" />
-                <div class="mt-2 text-sm text-texto/70">Valor actual: <span id="growthRateValue">0%</span></div>
-              </div>
-              <div>
-                <label for="yearsRange" class="mb-2 block text-sm font-semibold text-verde">Años</label>
-                <input id="yearsRange" type="range" min="1" max="20" step="1" value="10" class="w-full accent-verde" />
-                <div class="mt-2 text-sm text-texto/70">Valor actual: <span id="yearsRangeValue">10 años</span></div>
-              </div>
-              <div class="flex items-end">
-                <label class="flex items-center gap-3 rounded-2xl border border-verde/10 bg-crema px-4 py-3 text-sm font-semibold text-verde">
-                  <input id="reinvestDividends" type="checkbox" checked class="h-4 w-4 accent-verde" />
-                  Reinvertir dividendos
-                </label>
-              </div>
-            </div>
-
-            <div class="mt-6 h-[320px]">
-              <canvas id="dividendChart" aria-label="Simulador de valor de inversión con dividendos" role="img"></canvas>
-            </div>
-
-            <div class="mt-6 grid gap-4 md:grid-cols-3">
-              <div class="rounded-2xl bg-crema/80 p-4">
-                <p class="text-xs uppercase tracking-[0.15em] text-texto/60">Total aportado</p>
-                <p class="mt-2 text-xl font-bold text-verde" id="totalContributed">S/ 1,200.00</p>
-              </div>
-              <div class="rounded-2xl bg-crema/80 p-4">
-                <p class="text-xs uppercase tracking-[0.15em] text-texto/60">Valor final estimado</p>
-                <p class="mt-2 text-xl font-bold text-verde" id="finalValue">S/ 0.00</p>
-              </div>
-              <div class="rounded-2xl bg-crema/80 p-4">
-                <p class="text-xs uppercase tracking-[0.15em] text-texto/60">Dividendos generados</p>
-                <p class="mt-2 text-xl font-bold text-verde" id="dividendGenerated">S/ 0.00</p>
-              </div>
-            </div>
-            <p class="mt-4 text-xs text-texto/65">Simulación con supuestos constantes. Las acciones pueden bajar y los dividendos pueden reducirse o suspenderse.</p>
-          </div>
-
-          <div class="mt-8 card reveal bg-verde p-5 text-white sm:p-7">
-            <h3 class="text-xl font-bold">¿Cómo compro? Con Trii</h3>
-            <p class="mt-3 text-white/90">App para comprar acciones de la BVL desde el celular, a través de Kallpa SAB (supervisada por la SMV). Tus acciones quedan a tu nombre en CAVALI.</p>
-            <p class="mt-4 rounded-2xl bg-white/10 p-3 text-sm leading-relaxed text-white/90">Ojo con las comisiones: Trii cobra S/ 12.50 por operación hasta S/ 2,000 (0.60% por encima), más costos de terceros. En montos pequeños eso pesa: comprar S/ 200 te costaría más del 6%. Mejor acumula y compra menos veces.</p>
-            <a href="https://trii.pe/" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex rounded-full bg-white px-5 py-3 text-sm font-bold text-verde">Conocer Trii</a>
-          </div>
-        </div>
-      </section>
-
-      <section id="cripto" class="hidden section-shell">
-        <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div class="card reveal border-2 border-dashed border-verde/30 bg-white/80 p-8 text-center">
-            <span class="inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-verde">Work in progress 🚧</span>
-            <h2 class="mt-4 font-display text-4xl text-verde">Cripto: estamos preparando esta guía</h2>
-            <p class="mt-4 text-lg text-texto/75">Pronto te explicaremos riesgos, estafas comunes y cómo empezar con cuidado.</p>
-            <a href="#newsletter" class="mt-6 inline-flex rounded-full bg-verde px-6 py-3 text-sm font-bold text-white">Avísame cuando esté lista</a>
-          </div>
-        </div>
-      </section>
-
-      <section id="newsletter" class="section-shell">
-        <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div class="newsletter-card reveal">
-            <div class="max-w-xl">
-              <p class="eyebrow">Newsletter</p>
-              <h2>Truquitos para ahorrar, directo a tu correo</h2>
-              <p class="mt-3 text-texto/75">Un correo al mes con tips financieros y formas reales de ahorrar dinero. Gratis.</p>
-            </div>
-
-            <form id="newsletterForm" class="mt-8 space-y-4" action="https://api.staticforms.dev/submit" method="post">
-              <input type="hidden" name="accessKey" value="sf_92afe85af20ead7ad0d5cdf4" />
-              <div class="grid gap-4 md:grid-cols-2">
-                <div>
-                  <label for="email" class="mb-2 block text-sm font-semibold text-verde">Correo electrónico</label>
-                  <input id="email" name="email" type="email" required class="input-field" autocomplete="email" />
-                </div>
-                <div>
-                  <label for="name" class="mb-2 block text-sm font-semibold text-verde">Nombre (opcional)</label>
-                  <input id="name" name="name" type="text" class="input-field" autocomplete="name" />
-                </div>
-              </div>
-
-              <div class="hidden">
-                <label for="_gotcha">No llenar</label>
-                <input id="_gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
-              </div>
-
-              <button type="submit" class="submit-button" id="newsletterButton">
-                <span class="button-label">Unirme al newsletter</span>
-                <span class="spinner hidden" aria-hidden="true"></span>
-              </button>
-            </form>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="bg-verde px-4 pb-10 pt-12 text-crema sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-6xl">
-        <div class="grid gap-8 md:grid-cols-[1.2fr_0.8fr_0.8fr]">
-          <div>
-            <p class="font-display text-4xl">QIPU</p>
-            <p class="mt-3 max-w-md text-sm text-crema/80">Tu aliado en la educación financiera.</p>
-          </div>
-
-          <div>
-            <h3 class="text-sm font-bold uppercase tracking-[0.2em] text-amber-100">Aprende</h3>
-            <ul class="mt-4 space-y-2 text-sm text-crema/80">
-              <li><a href="#ahorrar">Ahorrar</a></li>
-              <li><a href="#fondos">Fondos mutuos</a></li>
-              <li><a href="#acciones">Acciones</a></li>
-              <li class="hidden" ><a href="#cripto">Cripto</a></li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 class="text-sm font-bold uppercase tracking-[0.2em] text-amber-100">Recursos</h3>
-            <ul class="mt-4 space-y-2 text-sm text-crema/80">
-              <li><a href="https://www.sbs.gob.pe" target="_blank" rel="noopener noreferrer">SBS</a></li>
-              <li><a href="https://www.smv.gob.pe" target="_blank" rel="noopener noreferrer">SMV</a></li>
-              <li><a href="https://www.fsd.org.pe" target="_blank" rel="noopener noreferrer">FSD</a></li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="mt-8 flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <div class="flex items-center gap-3 text-sm text-crema/80">
-            <span>QIPU</span>
-            <span class="hidden h-1 w-1 rounded-full bg-white/60 sm:block" aria-hidden="true"></span>
-            <span id="currentYear"></span>
-          </div>
-          <div class="flex items-center gap-3 text-crema/80">
-            <a href="#" aria-label="Instagram" class="social-link">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 0 1 12 7.5Zm0 2A2.5 2.5 0 1 0 14.5 12 2.5 2.5 0 0 0 12 9.5Zm5-3.2a1.1 1.1 0 1 1-1.1-1.1 1.1 1.1 0 0 1 1.1 1.1Z" fill="currentColor"/></svg>
-            </a>
-            <a href="#" aria-label="X" class="social-link">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2h3.5l-7.6 8.7L23 22h-6.9l-5.4-7.7L4.6 22H1l8.1-9.3L1 2h7.1l4.9 7.1L18.9 2Zm-1.2 18h1.9L7.2 3.9H5.2L17.7 20Z" fill="currentColor"/></svg>
-            </a>
-            <a href="#" aria-label="YouTube" class="social-link">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 12c0-1.3-.1-2.5-.3-3.6-.2-1-.9-1.8-1.8-2.1C18.8 5.5 15.3 5 12 5s-6.8.5-8.9 1.3c-.9.3-1.6 1.1-1.8 2.1A31.4 31.4 0 0 0 1 12c0 1.3.1 2.5.3 3.6.2 1 .9 1.8 1.8 2.1 2.1.8 5.6 1.3 8.9 1.3s6.8-.5 8.9-1.3c.9-.3 1.6-1.1 1.8-2.1.2-1.1.3-2.3.3-3.6Zm-13.7 4.1V7.9l6.8 4.1-6.8 4.1Z" fill="currentColor"/></svg>
-            </a>
-          </div>
-        </div>
-
-        <p class="mt-6 max-w-5xl text-xs leading-relaxed text-crema/70">QIPU es un sitio educativo. La información no constituye asesoría financiera ni recomendación de inversión. Tasas y datos verificados en septiembre de 2026; pueden cambiar. Consulta siempre las fuentes oficiales antes de invertir.</p>
-      </div>
-    </footer>
-
-    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
-
-    <script type="module" src="./js/main.js"></script>
-  </body>
+  <div id="toasts" popover="manual" aria-live="polite" aria-atomic="false"></div>
+  <script type="module" src="./js/app.js"></script>
+</body>
 </html>
