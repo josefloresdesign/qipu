@@ -56,6 +56,7 @@ export async function saveProfile(user, data, isNew) {
 
 export async function deleteAccount(user) {
   const { db, F, auth, A } = await load();
+  try { await F.deleteDoc(F.doc(db, "ranking", user.uid)); } catch (e) { if (e.code !== "permission-denied") throw e; }
   await F.deleteDoc(F.doc(db, "users", user.uid));
   try {
     await A.deleteUser(auth.currentUser);
@@ -88,19 +89,22 @@ export async function addFeedback(rating, comment) {
   await F.addDoc(F.collection(db, "feedback"), { rating, comment: comment.slice(0, 500), createdAt: F.serverTimestamp() });
 }
 
-// Puntajes anónimos: solo el número, sin nombre, sin correo y sin foto.
-export async function addScore(score) {
-  const { db, F } = await load();
-  await F.addDoc(F.collection(db, "scores"), { score, createdAt: F.serverTimestamp() });
+// Top semanal: solo el primer nombre y el puntaje. Cada semana empieza de cero.
+export function weekId(date = new Date()) {
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7)); // jueves de la semana ISO
+  const y = d.getUTCFullYear();
+  return `${y}-W${String(Math.ceil(((d - Date.UTC(y, 0, 1)) / 86400000 + 1) / 7)).padStart(2, "0")}`;
 }
 
-export async function getComparison(score) {
+export async function saveRanking(user, score) {
   const { db, F } = await load();
-  const col = F.collection(db, "scores");
-  const [all, below, top] = await Promise.all([
-    F.getCountFromServer(col),
-    F.getCountFromServer(F.query(col, F.where("score", "<", score))),
-    F.getDocs(F.query(col, F.orderBy("score", "desc"), F.limit(5))),
-  ]);
-  return { total: all.data().count, below: below.data().count, top: top.docs.map((d) => d.data().score) };
+  const name = ((user.displayName || "").trim().split(/\s+/)[0] || "Anónimo").slice(0, 12);
+  await F.setDoc(F.doc(db, "ranking", user.uid), { name, score, week: weekId(), updatedAt: F.serverTimestamp() });
+}
+
+export async function getRanking() {
+  const { db, F } = await load();
+  const snap = await F.getDocs(F.query(F.collection(db, "ranking"), F.where("week", "==", weekId()), F.limit(200)));
+  return snap.docs.map((d) => ({ uid: d.id, name: d.data().name, score: d.data().score })).sort((a, b) => b.score - a.score).slice(0, 10);
 }

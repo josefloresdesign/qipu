@@ -15,13 +15,17 @@ service cloud.firestore {
         && request.resource.data.pillars is list && request.resource.data.pillars.size() == 4;
     }
 
-    // Puntajes anónimos (solo el número): cualquiera los lee y los crea; nadie los cambia ni borra.
-    match /scores/{id} {
+    // Top semanal: cualquiera lo lee; cada persona solo escribe o borra su propia fila.
+    match /ranking/{uid} {
       allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly(['score','createdAt'])
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','score','week','updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 12
         && request.resource.data.score is int
         && request.resource.data.score >= 0 && request.resource.data.score <= 100
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.week is string && request.resource.data.week.size() <= 8
+        && request.resource.data.updatedAt == request.time;
     }
 
     // Recordatorios: uno por correo, con fecha; nadie puede leer la lista desde la web.

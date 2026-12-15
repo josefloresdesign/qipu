@@ -29,9 +29,9 @@ const TREE = (() => {
     aldia: ["Muy bien. Con lo que te sobre cada mes, adelanta primero la deuda con la TCEA más alta.", end],
     atraso: ["Lo primero es ponerte al día. Habla con tu banco y pide opciones antes de que la deuda crezca.", end],
     invertir: ["Antes de invertir, una pregunta: ¿ya tienes ahorrados 3 meses de gastos?", [["Sí, los tengo", "colchon"], ["Todavía no", "sincolchon"]]],
-    colchon: ["Entonces puedes empezar a aprender sobre fondos mutuos: cómo funcionan, qué riesgo tienen y cuánto cobran. No te diré qué comprar.", end],
+    colchon: ["Entonces puedes empezar a aprender sobre fondos mutuos: cómo funcionan, qué riesgo tienen y cuánto cobran.", end],
     sincolchon: ["Te conviene juntar eso primero. Así no tendrás que retirar tu inversión por una emergencia.", end],
-    nose: ["Todavía estoy en beta y solo sé conversar sobre ahorro, deudas e inversión. ¿Por cuál empezamos?", topics],
+    nose: ["Puedo conversar sobre ahorro, deudas e inversión. ¿Por cuál empezamos?", topics],
     fin: ["Gracias por probar Qipu IA. Vuelve cuando quieras revisar tu avance.", [["Empezar de nuevo", "start"]]],
   };
 })();
@@ -49,7 +49,7 @@ const state = {
   answers: Array.isArray(saved.answers) && saved.answers.length === 7 ? saved.answers : Array(7).fill(undefined),
   prev: saved.prev ?? null, user: null, profile: null, authReady: false,
   chat: { msgs: [], node: "start", typing: false, seen: 0 }, when: 1, rated: false,
-  enter: false, fresh: false, dir: null, pct: 0, peers: null,
+  enter: false, fresh: false, dir: null, pct: 0, rank: undefined,
 };
 const persist = () => { try { sessionStorage.setItem("qipu.test", JSON.stringify({ answers: state.answers, prev: state.prev })); } catch {} };
 const $ = (s, r = document) => r.querySelector(s);
@@ -102,17 +102,15 @@ const facesHtml = (sel) => `<div class="faces" role="group" aria-label="Elige un
 const initials = (u) => (u.displayName || u.email || "?").trim()[0].toUpperCase();
 const avatar = (u) => `<span class="avatar" aria-hidden="true">${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : esc(initials(u))}</span>`;
 function renderAuth() {
-  const u = state.user, slot = $("#auth-slot"), dr = $("#drawer-auth");
-  if (!state.authReady) { slot.innerHTML = ""; dr.innerHTML = ""; return; }
+  const u = state.user, slot = $("#auth-slot");
+  if (!state.authReady) { slot.innerHTML = ""; return; }
   if (!u) {
     slot.innerHTML = `<button type="button" class="btn solid" data-act="signup">Crear cuenta</button>`;
-    dr.innerHTML = "";
     return;
   }
   slot.innerHTML = `<div class="menu-wrap"><button type="button" class="profile-btn" id="profile-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="profile-menu">${avatar(u)}<span class="name">${esc(u.displayName || "Mi perfil")}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="menu" id="profile-menu" role="menu" hidden><div class="head"><b>${esc(u.displayName || "Mi perfil")}</b><div class="muted small">${esc(u.email || "")}</div></div>
     <button type="button" role="menuitem" data-act="signout">Cerrar sesión</button><button type="button" role="menuitem" class="danger" data-act="delete">Eliminar mi cuenta</button></div></div>`;
-  dr.innerHTML = "";
 }
 function toggleMenu(open) {
   const b = $("#profile-btn"), m = $("#profile-menu"); if (!b) return;
@@ -120,12 +118,13 @@ function toggleMenu(open) {
   if (o) m.querySelector("button")?.focus();
 }
 function toggleDrawer(open) {
-  const b = $("#burger"), d = $("#drawer"); const o = open ?? d.hidden;
-  d.hidden = !o; b.setAttribute("aria-expanded", String(o)); b.setAttribute("aria-label", o ? "Cerrar menú" : "Abrir menú");
+  const d = $("#drawer"), o = open ?? !d.open;
+  if (o && !d.open) d.showModal(); else if (!o) closeDlg(d);
+  $("#burger").setAttribute("aria-expanded", String(o));
 }
 const GLOGO = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
 function openSignup(ctx) {
-  openDialog(ctx === "save" ? "Guarda tu puntaje" : "Entra a Qipu", `<p class="muted">Entra con Google en un clic. Solo guardamos tu nombre, tu correo y tu puntaje.</p>
+  openDialog(ctx === "save" ? "Guarda tu puntaje" : "Entra a Qipu", `<p class="muted">Guarda tu puntaje y entra al top de la semana con tu primer nombre.</p>
     <button type="button" class="btn google lg" id="su-go">${GLOGO}Continuar con Google</button>
     <p class="muted small">Al continuar aceptas la <a href="./privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</p>`, (d) => {
     $("#su-go", d).onclick = async () => {
@@ -146,17 +145,16 @@ async function signIn() {
   const user = await backend.signInGoogle();
   let profile = null; try { profile = await backend.getProfile(user.uid); } catch {}
   state.profile = profile;
-  if (profile?.lastScore != null && state.prev == null) state.prev = profile.lastScore;
   toast(profile ? `Hola de nuevo, ${(user.displayName || "").split(" ")[0] || "bienvenido"}.` : "Cuenta creada. ¡Bienvenido a Qipu!", "success");
   if (hasResult()) await saveScore(user, !profile); else if (!profile) { try { await backend.saveProfile(user, { lastScore: 0, prevScore: null, pillars: [0, 0, 0, 0], answers: Array(7).fill(null) }, true); } catch {} }
 }
-async function saveScore(user = state.user, isNew = false, quiet = false) {
+async function saveScore(user = state.user, isNew = false) {
   if (!user) return;
   const r = compute();
   try {
     await backend.saveProfile(user, { lastScore: r.score, prevScore: state.prev ?? state.profile?.lastScore ?? null, pillars: r.pts.map((v) => v ?? 0), answers: state.answers.map((a) => (a === undefined ? null : a)) }, isNew);
     state.profile = { ...(state.profile || {}), lastScore: r.score };
-    if (!quiet) toast("Puntaje guardado en tu perfil.", "success");
+    try { await backend.saveRanking(user, r.score); await loadRank(); } catch {}
     if (state.view === "result") render();
   } catch { toast("No pudimos guardar tu puntaje. Inténtalo otra vez.", "error"); }
 }
@@ -188,7 +186,7 @@ function render() {
   v === "chat" ? $("#nav-measure").removeAttribute("aria-current") : $("#nav-measure").setAttribute("aria-current", "page");
   v === "chat" ? $("#nav-ia").setAttribute("aria-current", "page") : $("#nav-ia").removeAttribute("aria-current");
   if (v === "chat") { state.chat.seen = state.chat.msgs.length; scrollChat(); }
-  if (v === "result") { if (fresh) setTimeout(() => animateGauge(compute().score), 350); if (!state.peers) loadPeers(); }
+  if (v === "result") { if (fresh) setTimeout(() => animateGauge(compute().score), 350); if (fresh || !state.rank) loadRank(); }
 }
 const CHECK = `<svg class="check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-11"/></svg>`;
 function introView() {
@@ -196,7 +194,7 @@ function introView() {
   return `<div class="wrap narrow"><section class="card hero ${state.fresh ? "reveal" : ""}">
     <h1>Calcula tu salud financiera</h1>
     <p class="muted">7 preguntas sobre ahorro, colchón, deudas e inversión. Recibes un puntaje de 0 a 100 y qué hacer para subirlo.</p>
-    <ul><li style="--i:0">${CHECK}<span>Toma cerca de 1 minuto.</span></li><li style="--i:1">${CHECK}<span>Sin DNI, nombre ni claves. Tu puntaje se suma de forma anónima.</span></li><li style="--i:2">${CHECK}<span>Puedes omitir las preguntas más difíciles.</span></li></ul>
+    <ul><li style="--i:0">${CHECK}<span>Toma cerca de 1 minuto.</span></li><li style="--i:1">${CHECK}<span>Sin DNI ni claves.</span></li><li style="--i:2">${CHECK}<span>Puedes omitir las preguntas más difíciles.</span></li></ul>
     <div class="btn-row"><button type="button" class="btn solid lg" data-act="start">${done ? "Ver mi resultado" : "Empezar"}</button>${done ? `<button type="button" class="btn outline lg" data-act="restart">Volver a evaluarme</button>` : ""}</div>
   </section></div>`;
 }
@@ -214,7 +212,7 @@ function quizView() {
 }
 function gauge(score, shown = score) {
   const t = Math.PI * (1 - shown / 100), x = (120 + 100 * Math.cos(t)).toFixed(1), y = (120 - 100 * Math.sin(t)).toFixed(1);
-  return `<svg class="gauge" viewBox="0 0 240 140" role="img" aria-label="Medidor: ${score} de 100, de rojo a verde"><path d="M20 120 A100 100 0 0 1 89.1 24.9" fill="none" stroke="#c92929" stroke-width="16"/><path d="M89.1 24.9 A100 100 0 0 1 178.8 39.1" fill="none" stroke="#ee9322" stroke-width="16"/><path d="M178.8 39.1 A100 100 0 0 1 220 120" fill="none" stroke="#16a377" stroke-width="16"/><circle id="g-dot" cx="${x}" cy="${y}" r="10" fill="#fff" stroke="#1c1c1c" stroke-width="4"/><text id="g-num" class="num" x="120" y="106" text-anchor="middle" font-size="44" fill="#1c1c1c">${shown}</text><text x="120" y="126" text-anchor="middle" font-size="12" fill="#4f575e">de 100</text><text x="20" y="138" text-anchor="middle" font-size="10" fill="#4f575e">0</text><text x="220" y="138" text-anchor="middle" font-size="10" fill="#4f575e">100</text></svg>`;
+  return `<svg class="gauge" viewBox="0 0 240 146" role="img" aria-label="Medidor: ${score} de 100, de rojo a verde"><path d="M20 120 A100 100 0 0 1 89.1 24.9" fill="none" stroke="#c92929" stroke-width="16"/><path d="M89.1 24.9 A100 100 0 0 1 178.8 39.1" fill="none" stroke="#ee9322" stroke-width="16"/><path d="M178.8 39.1 A100 100 0 0 1 220 120" fill="none" stroke="#16a377" stroke-width="16"/><circle id="g-dot" cx="${x}" cy="${y}" r="10" fill="#fff" stroke="#1c1c1c" stroke-width="4"/><text id="g-num" class="num" x="120" y="106" text-anchor="middle" font-size="44" fill="#1c1c1c">${shown}</text><text x="120" y="126" text-anchor="middle" font-size="12" fill="#4f575e">de 100</text><text x="20" y="144" text-anchor="middle" font-size="10" fill="#4f575e">0</text><text x="220" y="144" text-anchor="middle" font-size="10" fill="#4f575e">100</text></svg>`;
 }
 function animateGauge(score) {
   const dot = $("#g-dot"), num = $("#g-num");
@@ -227,18 +225,6 @@ function animateGauge(score) {
   };
   requestAnimationFrame(step);
 }
-function nudge(r) {
-  const weakest = r.pts.map((v, i) => ({ v: v === null ? 26 : v, i })).sort((a, b) => a.v - b.v)[0].i;
-  for (let i = 0; i < QUESTIONS.length; i++) {
-    const q = QUESTIONS[i], a = state.answers[i];
-    if (q.p !== weakest || isEmpty(state.answers, i)) continue;
-    const better = q.o.map((o, k) => ({ v: o[1], k })).filter((o) => o.v > q.o[a][1]).sort((m, n) => m.v - n.v)[0];
-    if (!better) continue;
-    const ans = state.answers.slice(); ans[i] = better.k; const next = compute(ans).score;
-    if (next > r.score) return `Estás cerca: un solo paso en ${AREAS[weakest].name.toLowerCase()} te lleva de ${r.score} a ${next} puntos.`;
-  }
-  return "";
-}
 function reminderCard() {
   const rem = store.get("qipu.reminder", null), u = state.user, done = !!rem;
   return `<section class="card"><div class="card-head"><h2>¿Cuándo quieres volver a medirte?</h2></div>
@@ -249,71 +235,49 @@ function reminderCard() {
       ${done ? `<p class="done">${CHECK}Listo: te escribiremos ${esc(rem.label.toLowerCase())}.</p>` : `<button type="submit" class="btn solid" id="rem-btn" style="align-self:flex-start">Recordármelo</button>`}
     </form></section>`;
 }
-function peersCard() {
-  const p = state.peers;
-  if (!p || p.error) return "";
-  const head = `<div class="card-head"><h2>Otras personas</h2></div>`;
-  if (p.loading) return `<section class="card">${head}<div class="card-body"><div class="skeleton" style="width:70%"></div><div class="skeleton"></div><div class="skeleton" style="width:85%"></div></div></section>`;
-  const { total, below, top, mine } = p, pct = total ? Math.round((below / total) * 100) : 0;
-  const lead = total < 5 ? "Eres de las primeras personas en medirse." : pct >= 1 ? `Estás por encima del ${pct}% de las personas.` : "Todavía hay personas por encima de ti. Un paso a la vez.";
-  const sub = total < 5 ? "La comparación mejora a medida que más gente se mide." : `${total} personas se midieron en Qipu.`;
-  const row = (label, v, i, me) => `<li class="peer-row"><span class="rank">${label}</span><div class="peer-bar"><i style="width:${v}%;--i:${i};${me ? "background:var(--primary-500)" : ""}"></i></div><b>${v}</b></li>`;
-  return `<section class="card">${head}<div class="card-body"><div><p class="peers-lead">${lead}</p><p class="muted">${sub}</p></div>
-    <ul class="peer-list" aria-label="Puntajes más altos">${top.map((v, i) => row("#" + (i + 1), v, i, false)).join("")}${row("Tú", mine, top.length, true)}</ul>
-    <p class="muted small">Todo es anónimo: solo guardamos el número, sin nombre, correo ni foto.</p></div></section>`;
+const SAMPLES = [["Lucía", 92], ["Diego", 86], ["Valeria", 78], ["Mateo", 71], ["Camila", 64]];
+function rankCard() {
+  const head = `<div class="card-head"><h2>Top ahorradores de la semana</h2></div>`;
+  if (!state.rank) return `<section class="card">${head}<div class="card-body"><div class="skeleton" style="width:70%"></div><div class="skeleton"></div><div class="skeleton" style="width:85%"></div></div></section>`;
+  const examples = SAMPLES.slice(0, Math.max(0, 5 - state.rank.length)).map(([name, score]) => ({ name, score, sample: true }));
+  const rows = [...state.rank, ...examples].sort((a, b) => b.score - a.score).slice(0, 10);
+  return `<section class="card">${head}<ol class="peer-list">${rows.map((e, i) => `<li class="peer-row ${e.uid && e.uid === state.user?.uid ? "me" : ""}"><span class="rank">${i + 1}</span><span class="who-name"><span class="tip-name" tabindex="0" data-tip="${esc(e.name)}"><span>${esc(e.name)}</span></span>${e.sample ? `<em class="tag">ejemplo</em>` : ""}</span><div class="peer-bar"><i style="width:${e.score}%;--i:${i}"></i></div><b>${e.score}</b></li>`).join("")}</ol></section>`;
 }
-async function loadPeers() {
-  const mine = compute().score; state.peers = { loading: true }; paintPeers();
-  try { state.peers = { ...(await backend.getComparison(mine)), mine }; } catch { state.peers = { error: true }; }
-  paintPeers();
+let rankRun = 0;
+async function loadRank() {
+  const run = ++rankRun; let rows = [];
+  try { rows = await backend.getRanking(); } catch {}
+  if (run !== rankRun) return;
+  state.rank = rows; const el = $("#peers"); if (el && state.view === "result") el.innerHTML = rankCard();
 }
-async function shareScore() {
-  const mine = compute().score;
-  let done = false; try { done = sessionStorage.getItem("qipu.shared") === "1"; } catch {}
-  if (!done) { try { await backend.addScore(mine); try { sessionStorage.setItem("qipu.shared", "1"); } catch {} } catch {} }
-  await loadPeers();
-}
-function paintPeers() { const el = $("#peers"); if (el && state.view === "result") el.innerHTML = peersCard(); }
 function resultView() {
-  const r = compute(), t = tierOf(r.score), skipped = QUESTIONS.filter((q, i) => isEmpty(state.answers, i)).length, u = state.user, nd = nudge(r), f = state.fresh;
+  const r = compute(), t = tierOf(r.score), skipped = QUESTIONS.filter((q, i) => isEmpty(state.answers, i)).length, u = state.user, f = state.fresh;
   const color = (v) => (v === null ? "#8e8a7d" : v >= 18 ? "#12825f" : v >= 10 ? "#a6620d" : "#a92323");
   const ICON = (d) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   return `<div class="wrap ${f ? "fresh" : ""}"><div class="page-title"><h1>Tu resultado</h1><div class="page-actions"><button type="button" class="btn ghost sm" data-act="restart">${ICON("M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5")}Volver a evaluarme</button><a class="btn outline sm" href="#ia">${ICON("M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z")}IA Beta</a></div></div>
   <div class="stack">
   ${skipped ? `<section class="card notice ${f ? "reveal" : ""}" style="--d:0"><div><b>Omitiste ${skipped === 1 ? "1 pregunta" : skipped + " preguntas"}</b><div class="muted">Complétalas para que tu puntaje sea más preciso.</div></div><button type="button" class="btn solid" data-act="complete">Completar preguntas</button></section>` : ""}
   <div class="grid2">
-    <div class="stack">
-      <section class="card ${f ? "reveal" : ""}" style="--d:1"><div class="card-head"><h2>Salud financiera</h2><span class="badge" style="color:${t.fg};background:${t.bg}">${t.name}</span></div>
+    <div class="stack col-a">
+      <section class="card sec-score ${f ? "reveal" : ""}" style="--d:1"><div class="card-head"><h2>Salud financiera</h2><span class="badge" style="color:${t.fg};background:${t.bg}">${t.name}</span></div>
         <div class="card-body center">${gauge(r.score, f ? 0 : r.score)}<p class="muted">${t.text}</p>
           <div class="legend small muted"><span><b style="color:#c92929">●</b> 0–39 En riesgo</span><span><b style="color:#ee9322">●</b> 40–69 En camino</span><span><b style="color:#16a377">●</b> 70–100 Saludable</span></div>
-          <span class="small muted">Con ${r.answered} de 7 respuestas${state.prev != null ? ` · La vez pasada: <b>${state.prev}</b>` : ""}</span>
-          ${nd ? `<p class="nudge">${esc(nd)}</p>` : ""}
-          ${u ? `<p class="done">${CHECK}Puntaje guardado en tu perfil</p>` : `<button type="button" class="btn solid lg" data-act="save">Guardar mi puntaje</button>`}
+          <span class="small muted">Con ${r.answered} de 7 respuestas${state.prev != null && r.score > state.prev ? ` · La vez pasada: <b>${state.prev}</b>` : ""}</span>
+          ${u ? "" : `<button type="button" class="btn solid lg" data-act="save">Guardar mi puntaje</button>`}
         </div></section>
-      <div class="${f ? "reveal" : ""}" style="--d:3">${reminderCard()}</div>
+      <div class="sec-rem ${f ? "reveal" : ""}" style="--d:3">${reminderCard()}</div>
     </div>
-    <div class="stack">
-      <section class="card ${f ? "reveal" : ""}" style="--d:2"><div class="card-head"><h2>En qué se basa</h2></div>
+    <div class="stack col-b">
+      <section class="card sec-pillars ${f ? "reveal" : ""}" style="--d:2"><div class="card-head"><h2>En qué se basa</h2></div>
         ${AREAS.map((a, i) => `<div class="pillar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4f4f49" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="${a.icon}"/></svg><div class="body"><div class="row"><b>${a.name}</b><span class="muted">${r.pts[i] === null ? "Sin dato" : r.pts[i] + " / 25"}</span></div><div class="bar-track"><i style="width:${(r.pts[i] || 0) * 4}%;background:${color(r.pts[i])};--i:${i}"></i></div><button type="button" class="more" data-pillar="${i}" aria-label="Cómo mejorar ${a.name}">Cómo mejorar</button></div></div>`).join("")}
       </section>
-      <div id="peers" class="${f ? "reveal" : ""}" style="--d:4">${peersCard()}</div>
+      <div id="peers" class="sec-top ${f ? "reveal" : ""}" style="--d:4">${rankCard()}</div>
     </div>
   </div></div></div>`;
 }
 function pillarDialog(i) {
-  const r = compute(); let best = null, skipped = false;
-  QUESTIONS.forEach((q, k) => {
-    if (q.p !== i) return;
-    if (isEmpty(state.answers, k)) { skipped = true; return; }
-    const cur = q.o[state.answers[k]][1], nxt = q.o.map((o, x) => ({ v: o[1], x })).filter((o) => o.v > cur).sort((a, b) => a.v - b.v)[0];
-    if (!nxt) return;
-    const ans = state.answers.slice(); ans[k] = nxt.x; const gain = compute(ans).score - r.score;
-    if (!best || gain > best.gain) best = { gain, label: q.o[nxt.x][0] };
-  });
-  const tip = best ? `<div class="callout"><b>Tu mejor paso</b><span>${esc(best.label)}${best.gain > 0 ? ` · suma +${best.gain} a tu puntaje` : ""}</span></div>`
-    : skipped ? `<div class="callout"><b>Responde la pregunta que omitiste</b><span>Así afinamos tu puntaje en esta área.</span></div>`
-    : `<div class="callout" style="background:var(--success-50);border-color:var(--success-100);color:var(--success-700)"><b>¡Ya tienes el máximo aquí!</b></div>`;
-  openDialog(AREAS[i].name, `<div class="big">${r.pts[i] === null ? "Sin dato" : r.pts[i] + " <span class=\"muted\" style=\"font:400 14px var(--font)\">de 25</span>"}</div>${tip}<div><b>Qué hacer</b><ol class="steps" style="margin-top:8px">${AREAS[i].steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>`);
+  const r = compute();
+  openDialog(AREAS[i].name, `<div class="big">${r.pts[i] === null ? "Sin dato" : r.pts[i] + ' <span class="muted" style="font:400 14px var(--font)">de 25</span>'}</div><div><b>Qué hacer</b><ol class="steps" style="margin-top:8px">${AREAS[i].steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>`);
 }
 
 /* ---------- chat ---------- */
@@ -326,7 +290,7 @@ function chatView() {
     <div class="chat-log" id="chat-log" role="log" aria-live="polite">${msgs.map((m, k) => `<div class="msg ${m.me ? "me" : ""} ${k - 1 >= c.seen ? "new" : ""}">${esc(m.text)}</div>`).join("")}${c.typing ? `<div class="typing" aria-label="Qipu está escribiendo"><i></i><i></i><i></i></div>` : ""}</div>
     <div class="replies">${c.typing ? "" : TREE[c.node][1].map(([l, to], k) => `<button type="button" class="btn outline" style="--i:${k}" data-reply="${to}" data-label="${esc(l)}">${esc(l)}</button>`).join("")}</div>
     <form class="compose" id="chat-form"><input type="text" id="chat-input" aria-label="Escribe tu mensaje" placeholder="Escribe tu pregunta" autocomplete="off" maxlength="200"><button type="submit" class="btn solid">Enviar</button></form>
-  </section><p class="small muted" style="text-align:center;margin-top:12px">Beta: respuestas guiadas sobre ahorro, deudas e inversión. Contenido educativo, no asesoría de inversión.</p></div>`;
+  </section></div>`;
 }
 const scrollChat = () => { const l = $("#chat-log"); if (l) l.scrollTop = l.scrollHeight; };
 function say(text, to) {
@@ -384,14 +348,14 @@ document.addEventListener("click", (e) => {
   const when = t.closest("[data-when]"); if (when) { state.when = +when.dataset.when; $$all("[data-when]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.when === state.when))); return; }
   const pil = t.closest("[data-pillar]"); if (pil) return pillarDialog(+pil.dataset.pillar);
   const rep = t.closest("[data-reply]"); if (rep) return say(rep.dataset.label, rep.dataset.reply);
-  const a = t.closest("[data-act]"); if (!a) { if (t.closest("#drawer a")) toggleDrawer(false); return; }
+  const a = t.closest("[data-act]"); if (!a) { if (t.closest("#drawer a")) toggleDrawer(false); if (t.closest("#drawer [data-close]") || t === $("#drawer")) toggleDrawer(false); return; }
   const act = a.dataset.act; if (a.tagName === "A") e.preventDefault();
-  toggleDrawer(false);
+  if ($("#drawer").open) toggleDrawer(false);
   ({
     home() { state.view = "intro"; location.hash === "" ? onRoute() : (location.hash = ""); },
     measure() { go(hasResult() ? "result" : state.answers.some((x) => x !== undefined) ? "quiz" : "intro"); },
-    start() { if (hasResult()) return go("result"); state.step = Math.max(0, state.answers.findIndex((x, i) => x === undefined)); state.fill = false; go("quiz"); },
-    restart() { if (hasResult()) state.prev = compute().score; state.step = 0; state.fill = false; state.peers = null; persist(); go("quiz"); onRoute(); },
+    start() { if (hasResult()) return go("result"); if (state.profile?.lastScore != null && state.answers.every((x) => x === undefined)) { state.prev = state.profile.lastScore; persist(); } state.step = Math.max(0, state.answers.findIndex((x, i) => x === undefined)); state.fill = false; go("quiz"); },
+    restart() { if (hasResult()) state.prev = compute().score; state.step = 0; state.fill = false; persist(); go("quiz"); onRoute(); },
     back() { if (state.fill) { state.fill = false; return go("result"); } if (state.step === 0) return go("intro"); state.dir = "back"; state.step--; render(); },
     next() { advance(state.answers[state.step]); },
     skip() { advance(null); },
@@ -400,6 +364,7 @@ document.addEventListener("click", (e) => {
     signup() { openSignup(); },
     signout() { toggleMenu(false); doSignOut(); },
     delete() { toggleMenu(false); confirmDelete(); },
+    feedback() { toggleFab(true); },
   })[act]?.();
 });
 const $$all = (s) => [...document.querySelectorAll(s)];
@@ -410,8 +375,7 @@ function advance(value) {
   persist();
   if (next < 0) {
     state.fill = false;
-    if (state.user) saveScore(state.user, false, false);
-    state.peers = { loading: true }; shareScore();
+    if (state.user) saveScore(state.user);
     return go("result");
   }
   state.dir = "fwd"; state.step = next; render(); $("#app").focus({ preventScroll: true });
@@ -431,17 +395,19 @@ document.addEventListener("submit", async (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if ($("#profile-menu") && !$("#profile-menu").hidden) { toggleMenu(false); $("#profile-btn").focus(); }
-  if (!$("#drawer").hidden) { toggleDrawer(false); $("#burger").focus(); }
   if (!$("#fab-panel").hidden) { toggleFab(false); $("#fab-btn").focus(); }
 });
 window.addEventListener("hashchange", onRoute);
+$("#drawer").addEventListener("cancel", (e) => { e.preventDefault(); toggleDrawer(false); });
+$("#drawer").addEventListener("close", () => { $("#drawer").classList.remove("out"); $("#burger").setAttribute("aria-expanded", "false"); });
+matchMedia("(min-width:720px)").addEventListener("change", (m) => { if (m.matches && $("#drawer").open) $("#drawer").close(); });
 
 /* ---------- arranque ---------- */
 try { state.rated = sessionStorage.getItem("qipu.rated") === "1"; } catch {}
 onRoute();
 backend.onAuthChange(async (user) => {
   const was = state.user; state.user = user; state.authReady = true;
-  if (user && !was) { try { state.profile = await backend.getProfile(user.uid); if (state.profile?.lastScore != null && state.prev == null) state.prev = state.profile.lastScore; } catch {} }
+  if (user && !was) { try { state.profile = await backend.getProfile(user.uid); } catch {} }
   if (!user) state.profile = null;
   renderAuth(); if (state.view === "result" || state.view === "chat") render();
 }).catch(() => { state.authReady = true; renderAuth(); });

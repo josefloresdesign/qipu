@@ -3,8 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Qipu · Mide tu salud financiera</title>
-  <meta name="description" content="Responde 7 preguntas y recibe un puntaje de 0 a 100 sobre tu ahorro, tu colchón, tus deudas y tu inversión. Educación financiera para Perú.">
+  <title>Calcula tu salud financiera gratis | Qipu Perú</title>
+  <meta name="description" content="Test gratis de 1 minuto: mide tu ahorro, colchón de emergencia, deudas e inversión en soles y recibe un puntaje de 0 a 100 con pasos para mejorar.">
+  <link rel="canonical" href="https://josefloresdesign.github.io/qipu/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_PE">
+  <meta property="og:url" content="https://josefloresdesign.github.io/qipu/">
+  <meta property="og:title" content="Calcula tu salud financiera gratis | Qipu">
+  <meta property="og:description" content="7 preguntas, 1 minuto y un puntaje de 0 a 100 para tu dinero.">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3d3e'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='40' fill='%23faf6ee' text-anchor='middle'%3EQ%3C/text%3E%3C/svg%3E">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Qipu","url":"https://josefloresdesign.github.io/qipu/","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"es-PE","description":"Test gratis para medir tu salud financiera en Perú.","offers":{"@type":"Offer","price":"0","priceCurrency":"PEN"}}</script>
   <meta name="theme-color" content="#0f3d3e">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +23,7 @@
 <body>
   <header class="site-header">
     <div class="wrap bar">
-      <a class="logo" href="#" data-act="home" aria-label="Qipu, inicio">QIPU</a>
+      <span class="logo">QIPU</span>
       <nav class="nav-desktop" aria-label="Principal">
         <a href="#" data-act="measure" id="nav-measure">Medir mi puntaje</a>
         <a href="#ia" id="nav-ia">IA Beta</a>
@@ -25,22 +34,29 @@
         <svg class="x" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <nav class="drawer" id="drawer" hidden aria-label="Menú">
-      <a href="#" data-act="measure">Medir mi puntaje</a>
-      <a href="#ia">IA Beta</a>
-      <div id="drawer-auth"></div>
-    </nav>
+    
   </header>
 
-  <main id="app" tabindex="-1"></main>
+  <main id="app" tabindex="-1">
+    <div class="wrap narrow"><section class="card hero">
+      <h1>Calcula tu salud financiera</h1>
+      <p class="muted">Test gratis de 7 preguntas para personas en Perú: mide cuánto ahorras, tu fondo de emergencia, tus deudas y tu inversión. Recibes un puntaje de 0 a 100 y pasos concretos para mejorar.</p>
+    </section></div>
+  </main>
 
   <footer class="site-footer">
     <div class="wrap foot">
-      <a class="logo" href="#" data-act="home">QIPU</a>
-      <p class="muted small">Contenido educativo. El puntaje no es un reporte de deudas ni un score crediticio, y no es una recomendación de inversión.</p>
-      <a class="small" href="./privacidad.html">Privacidad</a>
+      <span class="logo">QIPU</span>
+      <nav aria-label="Pie de página"><a href="#" data-act="measure">Medir mi puntaje</a><a href="#ia">IA Beta</a><a href="./privacidad.html">Política de privacidad</a></nav>
+      <p class="small muted">© 2026 Qipu</p>
     </div>
   </footer>
+
+  <dialog class="drawer" id="drawer" aria-label="Menú">
+    <div class="drawer-head"><span class="logo">QIPU</span><button type="button" class="icon-btn" data-close aria-label="Cerrar menú"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <nav><a href="#" data-act="measure">Medir mi puntaje</a><a href="#ia">IA Beta</a><button type="button" data-act="feedback">Danos tu opinión</button></nav>
+    <a class="drawer-legal" href="./privacidad.html">Política de privacidad</a>
+  </dialog>
 
   <div class="fab" id="fab">
     <section class="card fab-panel" id="fab-panel" role="dialog" aria-label="Tu opinión" hidden></section>
